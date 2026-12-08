@@ -1,0 +1,17 @@
+FROM php:8.2-apache
+
+# Aktifkan ekstensi SQLite untuk PDO dan SQLite3
+RUN apt-get update && apt-get install -y \
+    libsqlite3-dev \
+    && docker-php-ext-install pdo_sqlite sqlite3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Aktifkan mod_rewrite Apache
+RUN a2enmod rewrite
+
+# Salin seluruh file aplikasi ke web root Apache
+COPY . /var/www/html/
+
+# Pastikan folder dapat ditulisi Apache untuk membuat eapel_instansi.sqlite
+RUN chown -R www-data:www-data /var/www/html \
+    && chmod -R 755 /var/www/html
